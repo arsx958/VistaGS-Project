@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="VistaGS jointly optimizes the retained structure of a 3D Gaussian Splatting scene and controls its final compressed size.">
+  <meta name="citation_title" content="VistaGS: Cross-View Structure Optimization for Rate-Controlled 3D Gaussian Splatting Compression">
+  <meta name="citation_author" content="Zhang, Junteng">
+  <meta name="citation_author" content="Chen, Tong">
+  <meta name="citation_author" content="Ma, Zhan">
+  <meta name="citation_publication_date" content="2027">
+  <title>VistaGS · AAAI 2027</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top">VistaGS</a>
+      <nav aria-label="On this page">
+        <a href="#abstract">Abstract</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#qualitative">Visuals</a>
+        <a href="#citation">BibTeX</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="hero" id="top">
+      <div class="shell hero-inner">
+        <p class="venue">AAAI 2027</p>
+        <h1>
+          <span class="title-line"><span class="project-name">VistaGS:</span> Cross-View Structure Optimization</span>
+          <span class="title-line">for <span class="nowrap">Rate-Controlled</span> 3D Gaussian Splatting Compression</span>
+        </h1>
+        <ul class="authors" aria-label="Authors">
+          <li>Junteng Zhang</li>
+          <li>Tong Chen</li>
+          <li>Zhan Ma<sup aria-label="Corresponding author">*</sup></li>
+        </ul>
+        <p class="affiliation">School of Electronic Science and Engineering, Nanjing University</p>
+        <p class="corresponding" id="corresponding">* Corresponding author</p>
+        <div class="resource-links">
+          <a class="action code-link" href="https://github.com/NJUVISION/VistaGS" target="_blank" rel="noopener">Code (private)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="shell featured">
+      <figure class="figure framework-figure">
+        <a class="figure-preview" href="./assets/framework.png" data-zoom aria-label="Enlarge the VistaGS framework figure">
+          <img src="./assets/framework.png" alt="VistaGS framework showing view-wise utility profiles, conditional offset selection, anchor-level acceptance, and fixed-mask refinement." width="2232" height="954" fetchpriority="high">
+        </a>
+        <figcaption>VistaGS evaluates which sibling offsets contribute across views, selects anchor–offset sets according to coding cost, and refines the model with the selected structure fixed.</figcaption>
+      </figure>
+
+      <dl class="summary" aria-label="Summary of results across four datasets">
+        <div><dt>PSNR BD-Rate savings</dt><dd>15.67<span>%</span></dd></div>
+        <div><dt>SSIM BD-Rate savings</dt><dd>18.16<span>%</span></dd></div>
+        <div><dt>LPIPS BD-Rate savings</dt><dd>20.16<span>%</span></dd></div>
+        <div><dt>Mean absolute size error</dt><dd>1.11<span>%</span></dd></div>
+      </dl>
+      <p class="summary-note">BD-Rate savings are relative to HAC++, averaged across four datasets.</p>
+    </div>
+
+    <section class="section shell abstract" id="abstract" aria-labelledby="abstract-title">
+      <h2 id="abstract-title">Abstract</h2>
+      <div class="reading-column">
+        <p>3D Gaussian Splatting (3DGS) enables high-fidelity novel-view synthesis with real-time rendering, but its large storage footprint remains a major obstacle to deployment. Anchor-based codecs reduce storage through compact anchor representations and offset masking. However, existing methods do not explicitly account for cross-view redundancy and complementarity among sibling offsets, and may retain anchors whose aggregate fidelity contribution does not justify their coding cost. They also lack direct coordination between structure optimization and continuous rate–distortion optimization toward a requested compressed size.</p>
+        <p>To address these limitations, we propose VistaGS, a rate-controlled framework that jointly optimizes the retained structure and directly controls the final bitstream size. Specifically, fidelity gradients from sampled views are organized into view-wise utility profiles, from which cross-view conditional utility measures the contribution of each sibling offset beyond those already selected. Hierarchical anchor–offset selection then retains the selected sibling set only when its accumulated utility justifies both the individual offset costs and the shared anchor cost. Meanwhile, a target-rate controller adaptively updates a shared rate multiplier according to the discrepancy between the estimated and requested bitstream sizes, thereby coordinating structure selection and continuous rate–distortion optimization toward the same target. Experiments show that VistaGS achieves average BD-Rate savings over HAC++ of 15.67%, 18.16%, and 20.16% in PSNR, SSIM, and LPIPS, respectively, while limiting the average size deviation to 1.11%.</p>
+      </div>
+    </section>
+
+    <section class="section band" id="method" aria-labelledby="method-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="method-title">Method</h2>
+          <p>Structure selection and rate–distortion optimization share a rate multiplier and work toward the same requested size.</p>
+        </div>
+        <div class="method-grid">
+          <article>
+            <h3>Cross-View Conditional Utility</h3>
+            <p>Build per-offset utility profiles from fidelity gradients across sampled views. Measure what each offset contributes beyond its selected siblings.</p>
+          </article>
+          <article>
+            <h3>Hierarchical Anchor–Offset Selection</h3>
+            <p>Select offsets whose conditional utility justifies their coding costs. Retain an anchor when the selected offsets also justify the shared anchor cost.</p>
+          </article>
+          <article>
+            <h3>Target-Rate Coordination</h3>
+            <p>Adjust the shared rate multiplier from the estimated size error. Fix the masks in the final stage and refine the model for encoding.</p>
+          </article>
+        </div>
+        <figure class="figure training-figure">
+          <a class="figure-preview" href="./assets/training.webp" data-zoom aria-label="Enlarge the training process figure">
+            <img src="./assets/training.webp" alt="Training process from initialization and densification through hierarchical selection and fixed-mask refinement." width="2000" height="596" loading="lazy" decoding="async">
+          </a>
+          <figcaption>Training stages for target-rate coordination, hierarchical selection, and fixed-mask refinement.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section shell" id="results" aria-labelledby="results-title">
+      <div class="section-heading">
+        <h2 id="results-title">Results</h2>
+        <p>Rate–distortion comparisons on BungeeNeRF, Mip-NeRF 360, Tanks and Temples, and Deep Blending.</p>
+      </div>
+      <figure class="figure results-figure">
+        <a class="figure-preview" href="./assets/rate-distortion.webp" data-zoom aria-label="Enlarge the rate–distortion curves">
+          <img src="./assets/rate-distortion.webp" alt="Rate–distortion plots comparing VistaGS with other 3D Gaussian Splatting codecs across four datasets for PSNR, SSIM, and LPIPS." width="2400" height="1616" loading="lazy" decoding="async">
+        </a>
+        <figcaption>Rate–distortion curves for PSNR, SSIM, and LPIPS.</figcaption>
+      </figure>
+
+      <div class="result-matrix">
+        <div class="matrix-heading">
+          <div>
+            <h3>BD-Rate relative to HAC</h3>
+            <p>Percentage change in compressed size at matched quality.</p>
+          </div>
+          <div class="metric-switch" role="group" aria-label="Quality metric">
+            <button type="button" data-metric="psnr" aria-controls="metric-rows" aria-pressed="true">PSNR</button>
+            <button type="button" data-metric="ssim" aria-controls="metric-rows" aria-pressed="false">SSIM</button>
+            <button type="button" data-metric="lpips" aria-controls="metric-rows" aria-pressed="false">LPIPS</button>
+          </div>
+        </div>
+        <p class="sr-only" id="metric-status" aria-live="polite">PSNR BD-Rate values shown.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="BD-Rate comparison across four datasets">
+          <table>
+            <caption class="sr-only">BD-Rate (%) relative to HAC</caption>
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">BungeeNeRF</th><th scope="col">Mip-NeRF 360</th><th scope="col">Tanks &amp; Temples</th><th scope="col">Deep Blending</th><th scope="col">Average</th></tr>
+            </thead>
+            <tbody id="metric-rows">
+              <tr><th scope="row">HAC</th><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td><td>0.00</td></tr>
+              <tr><th scope="row">CAT-3DGS</th><td>−18.04</td><td>−53.83</td><td>−52.50</td><td>−52.78</td><td>−44.29</td></tr>
+              <tr><th scope="row">HAC++</th><td>−53.16</td><td>−57.16</td><td>−55.97</td><td>−59.32</td><td>−56.40</td></tr>
+              <tr class="ours"><th scope="row">VistaGS</th><td>−72.74</td><td>−64.34</td><td>−58.80</td><td>−62.70</td><td>−64.64</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band" id="qualitative" aria-labelledby="qualitative-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="qualitative-title">Visual comparisons</h2>
+        </div>
+        <div class="comparison-grid">
+          <div class="comparison-column" role="group" aria-label="Hollywood">
+            <figure class="figure comparison-figure" aria-label="HAC++ and VistaGS on Hollywood">
+              <div class="comparison-stage" data-comparison>
+                <img src="./assets/compare-hollywood-vistags.webp" alt="Hollywood rendered with VistaGS" width="1600" height="900" loading="lazy" draggable="false">
+                <img class="comparison-left" src="./assets/compare-hollywood-hacpp.webp" alt="Hollywood rendered with HAC++" width="1600" height="900" loading="lazy" draggable="false">
+                <div class="comparison-divider" aria-hidden="true"><span class="comparison-knob"></span></div>
+                <div class="comparison-label label-left">
+                  <strong>HAC++</strong>
+                  <span>23.34 dB · 6.47 MB</span>
+                </div>
+                <div class="comparison-label label-right">
+                  <strong>VistaGS</strong>
+                  <span><strong>24.61 dB</strong> · 6.51 MB</span>
+                </div>
+                <input class="comparison-position" type="range" min="0" max="100" step="1" value="50" aria-label="Reveal HAC++ on Hollywood">
+              </div>
+            </figure>
+            <figure class="figure comparison-figure" aria-label="CAT-3DGS and VistaGS on Hollywood">
+              <div class="comparison-stage" data-comparison>
+                <img src="./assets/compare-hollywood-vistags.webp" alt="Hollywood rendered with VistaGS" width="1600" height="900" loading="lazy" draggable="false">
+                <img class="comparison-left" src="./assets/compare-hollywood-cat3dgs.webp" alt="Hollywood rendered with CAT-3DGS" width="1600" height="900" loading="lazy" draggable="false">
+                <div class="comparison-divider" aria-hidden="true"><span class="comparison-knob"></span></div>
+                <div class="comparison-label label-left">
+                  <strong>CAT-3DGS</strong>
+                  <span>22.79 dB · 6.49 MB</span>
+                </div>
+                <div class="comparison-label label-right">
+                  <strong>VistaGS</strong>
+                  <span><strong>24.61 dB</strong> · 6.51 MB</span>
+                </div>
+                <input class="comparison-position" type="range" min="0" max="100" step="1" value="50" aria-label="Reveal CAT-3DGS on Hollywood">
+              </div>
+            </figure>
+          </div>
+          <div class="comparison-column" role="group" aria-label="Bilbao">
+            <figure class="figure comparison-figure" aria-label="HAC++ and VistaGS on Bilbao">
+              <div class="comparison-stage" data-comparison>
+                <img src="./assets/compare-bilbao-vistags.webp" alt="Bilbao rendered with VistaGS" width="1224" height="690" loading="lazy" draggable="false">
+                <img class="comparison-left" src="./assets/compare-bilbao-hacpp.webp" alt="Bilbao rendered with HAC++" width="1224" height="690" loading="lazy" draggable="false">
+                <div class="comparison-divider" aria-hidden="true"><span class="comparison-knob"></span></div>
+                <div class="comparison-label label-left">
+                  <strong>HAC++</strong>
+                  <span>27.20 dB · 10.88 MB</span>
+                </div>
+                <div class="comparison-label label-right">
+                  <strong>VistaGS</strong>
+                  <span>27.93 dB · <strong>6.37 MB</strong></span>
+                </div>
+                <input class="comparison-position" type="range" min="0" max="100" step="1" value="50" aria-label="Reveal HAC++ on Bilbao">
+              </div>
+            </figure>
+            <figure class="figure comparison-figure" aria-label="CAT-3DGS and VistaGS on Bilbao">
+              <div class="comparison-stage" data-comparison>
+                <img src="./assets/compare-bilbao-vistags.webp" alt="Bilbao rendered with VistaGS" width="1224" height="690" loading="lazy" draggable="false">
+                <img class="comparison-left" src="./assets/compare-bilbao-cat3dgs.webp" alt="Bilbao rendered with CAT-3DGS" width="1600" height="900" loading="lazy" draggable="false">
+                <div class="comparison-divider" aria-hidden="true"><span class="comparison-knob"></span></div>
+                <div class="comparison-label label-left">
+                  <strong>CAT-3DGS</strong>
+                  <span>27.27 dB · 12.84 MB</span>
+                </div>
+                <div class="comparison-label label-right">
+                  <strong>VistaGS</strong>
+                  <span>27.93 dB · <strong>6.37 MB</strong></span>
+                </div>
+                <input class="comparison-position" type="range" min="0" max="100" step="1" value="50" aria-label="Reveal CAT-3DGS on Bilbao">
+              </div>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell citation" id="citation" aria-labelledby="citation-title">
+      <div class="section-heading">
+        <h2 id="citation-title">BibTeX</h2>
+        <button class="action copy-link" type="button" id="copy-citation">Copy BibTeX</button>
+      </div>
+      <pre><code id="citation-text">@inproceedings{zhang2027vistags,
+  title     = {{VistaGS}: Cross-View Structure Optimization for Rate-Controlled
+               3D Gaussian Splatting Compression},
+  author    = {Zhang, Junteng and Chen, Tong and Ma, Zhan},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}</code></pre>
+      <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span>VistaGS · Nanjing University</span>
+      <a href="https://github.com/NJUVISION/VistaGS" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-caption">
+    <div class="dialog-heading">
+      <p id="figure-caption">Figure preview</p>
+      <form method="dialog"><button type="submit" class="action close-figure" autofocus>Close</button></form>
+    </div>
+    <div class="dialog-image"><img alt=""></div>
+  </dialog>
+</body>
+</html>
