@@ -247,7 +247,6 @@ h1 {
   line-height: 1.35;
   text-decoration: none;
   white-space: nowrap;
-  cursor: pointer;
 }
 
 .paper-link {
@@ -255,7 +254,7 @@ h1 {
   background: #f6f2ff;
 }
 
-.paper-link:hover {
+a.paper-link:hover {
   background: #e3d7ff;
 }
 
